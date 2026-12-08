@@ -12,7 +12,7 @@ const RPC = env.RPC_URL || 'https://rpc.elysium.kinetiq.xyz', CHAIN_ID = Number(
 const EXPLORER = env.EXPLORER_URL || 'https://elysium.kinetiq.xyz/explorer';
 const FACTORY = env.FACTORY_ADDR && isAddress(env.FACTORY_ADDR) ? getAddress(env.FACTORY_ADDR) : null;
 const START_BLOCK = BigInt(env.START_BLOCK || 0);
-const SITE_URL = env.SITE_URL || 'https://talonwallet.xyz', X_URL = env.X_URL || '', GITHUB_URL = env.GITHUB_URL || 'https://github.com/TALONElysium/talon';
+const SITE_URL = env.SITE_URL || 'https://talonelysium.xyz', X_URL = env.X_URL || 'https://x.com/TALONElysium', GITHUB_URL = env.GITHUB_URL || 'https://github.com/TALONElysium/talon';
 const TOKENS = (() => { try { return JSON.parse(env.TOKENS || '[]'); } catch { return []; } })();   // [{address, symbol, decimals}]
 const chain = defineChain({ id: CHAIN_ID, name: 'Elysium', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
 const pub = createPublicClient({ chain, transport: transport(RPC) });
