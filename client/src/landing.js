@@ -32,12 +32,12 @@ const ring = $('#ring'), rg = ring.getContext('2d');
 function drawRing() {
   const dpr = Math.min(2, devicePixelRatio || 1), W = ring.clientWidth; if (ring.width !== W * dpr) { ring.width = ring.height = W * dpr; }
   rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, W, W); rg.translate(W / 2, W / 2); const r0 = W * 0.2, r1 = W * 0.47;
-  rg.fillStyle = '#0b0b0b'; rg.beginPath(); rg.arc(0, 0, r0 - 6, 0, 7); rg.fill();
-  rg.fillStyle = '#ffd400'; rg.font = `900 ${W * 0.085}px Archivo`; rg.textAlign = 'center'; rg.textBaseline = 'middle'; rg.fillText('#' + vi, 0, -W * 0.012);
+  rg.fillStyle = '#031a17'; rg.beginPath(); rg.arc(0, 0, r0 - 6, 0, 7); rg.fill();
+  rg.fillStyle = '#97fce4'; rg.font = `900 ${W * 0.085}px Archivo`; rg.textAlign = 'center'; rg.textBaseline = 'middle'; rg.fillText('#' + vi, 0, -W * 0.012);
   rg.font = `500 ${W * 0.026}px "DM Mono"`; rg.fillText('NEXT KEY', 0, W * 0.058);
   let moving = false;
   for (let i = 0; i < 67; i++) { shown[i] += (digs[i] - shown[i]) * 0.18; if (Math.abs(digs[i] - shown[i]) > 0.02) moving = true; const a = i / 67 * Math.PI * 2 - Math.PI / 2, len = (r1 - r0) * (0.12 + 0.88 * shown[i] / 15);
-    rg.save(); rg.rotate(a); rg.fillStyle = '#d9d2bd'; rg.fillRect(r0, -W * 0.009, r1 - r0, W * 0.018); rg.fillStyle = i >= 64 ? '#e2341d' : '#0b0b0b'; rg.fillRect(r0, -W * 0.009, len, W * 0.018); rg.restore(); }
+    rg.save(); rg.rotate(a); rg.fillStyle = '#c2ddd4'; rg.fillRect(r0, -W * 0.009, r1 - r0, W * 0.018); rg.fillStyle = i >= 64 ? '#ed7088' : '#031a17'; rg.fillRect(r0, -W * 0.009, len, W * 0.018); rg.restore(); }
   rg.setTransform(1, 0, 0, 1, 0, 0); if (moving) requestAnimationFrame(drawRing);
 }
 function vaultOut(html) { $('#v-out').innerHTML = html; }
