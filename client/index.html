@@ -3,7 +3,7 @@
 <meta name="description" content="A smart wallet on Elysium with two post-quantum keys: a Falcon-512 spending key verified on-chain, and a hash-based one-time vault key behind it.">
 <meta name="theme-color" content="#97fce4"><meta property="og:title" content="TALON — the quantum-proof wallet for Elysium"><meta property="og:description" content="Falcon-512 for spending. One-time hash signatures for the vault. No elliptic-curve key anywhere."><meta property="og:image" content="https://talonelysium.xyz/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@TALONElysium">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23031a17'/%3E%3Cpath d='M9 9c13 0 22 8 22 22-4-8-9-12-16-13l3-4c-3-1-6-2-9-5z' fill='%2397fce4'/%3E%3Ccircle cx='13.5' cy='27.5' r='3.2' fill='%2397fce4'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/talon.css"></head><body>
-<nav class="nav"><a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#031a17"/><path d="M9 9c13 0 22 8 22 22-4-8-9-12-16-13l3-4c-3-1-6-2-9-5z" fill="#97fce4"/><circle cx="13.5" cy="27.500" r="3.200" fill="#97fce4"/></svg> TALON</a><div class="nav-links"><a href="#keys">Two keys</a><a href="#lab">Lab</a><a href="/docs">Docs</a><a class="l-x" href="#">X</a><a class="l-gh" href="#">GitHub</a><a class="cta" href="/app">Open wallet</a></div></nav>
+<nav class="nav"><a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#031a17"/><path d="M9 9c13 0 22 8 22 22-4-8-9-12-16-13l3-4c-3-1-6-2-9-5z" fill="#97fce4"/><circle cx="13.5" cy="27.500" r="3.200" fill="#97fce4"/></svg> TALON</a><div class="nav-links"><a href="#keys">Two keys</a><a href="#lab">Lab</a><a href="#roadmap">Roadmap</a><a href="/docs">Docs</a><a class="l-x" href="#">X</a><a class="l-gh" href="#">GitHub</a><a class="cta" href="/app">Open wallet</a></div></nav>
 
 <header class="hero">
   <div class="hero-word" aria-hidden="true">TALON</div>
@@ -81,6 +81,21 @@
     <div><b>42</b><span>end-to-end checks against the deployed contracts</span></div>
   </div>
   <p class="lede">The verifier takes signatures from an independent Falcon implementation and accepts or rejects them exactly as the reference does. Wrong message, wrong key, changed salt and a single flipped bit are all refused.</p>
+</div></section>
+<div class="stripe"></div>
+
+<section class="sec-y" id="roadmap"><div class="wrap">
+  <div class="eyebrow"><i></i>Roadmap</div>
+  <h2 class="big">One chain today.<br><em style="color:#fff;-webkit-text-stroke:.03em var(--k)">Every chain next.</em></h2>
+  <p class="lede" style="color:var(--k)">TALON starts on Elysium and is built to leave it. The verifier is plain Solidity and the account address comes from your keys, so the same wallet can stand at the same address on any chain that runs the EVM, and the two-key design carries to chains that do not.</p>
+  <ol class="road">
+    <li class="done"><div class="rn"><b>01</b><span>Now</span><em>Built</em></div><div class="rt"><h3>Elysium</h3><p>The account, proven on one chain.</p></div><ul><li>Falcon-512 spending key, verified by the contract</li><li>One-time hash-signature vault from 24 words</li><li>Daily limits, allowed apps, key replacement</li><li>Successor registry and courier relay</li></ul></li>
+    <li class="now"><div class="rn"><b>02</b><span>Next</span><em>Up next</em></div><div class="rt"><h3>Mainnet and audit</h3><p>Open for real funds, with outside eyes on the code.</p></div><ul><li>Contracts deployed on Elysium mainnet</li><li>Independent audit of the verifier and account</li><li>Public bug bounty</li><li>Hosted courier so a new user needs no gas</li></ul></li>
+    <li class=""><div class="rn"><b>03</b><span>Then</span><em>Planned</em></div><div class="rt"><h3>Every EVM chain</h3><p>One phrase, the same address everywhere.</p></div><ul><li>Same factory address on HyperEVM, Ethereum, Base, Arbitrum, BNB and Robinhood Chain</li><li>The verifier is plain Solidity, so no chain has to add anything</li><li>One vault phrase restores the account on each chain</li><li>Registry readable across chains</li></ul></li>
+    <li class=""><div class="rn"><b>04</b><span>Then</span><em>Planned</em></div><div class="rt"><h3>Works with every app</h3><p>Use it wherever a wallet is asked for.</p></div><ul><li>Browser extension and mobile app</li><li>WalletConnect and contract-signature logins (ERC-1271)</li><li>ERC-4337 bundlers and paymasters as couriers</li><li>Pay gas in stablecoins</li></ul></li>
+    <li class=""><div class="rn"><b>05</b><span>Later</span><em>Planned</em></div><div class="rt"><h3>Beyond the EVM</h3><p>The same two keys on chains that speak other languages.</p></div><ul><li>Solana program accounts under Falcon control</li><li>Move chains: Sui and Aptos</li><li>Bitcoin as post-quantum outputs arrive</li><li>One balance view across all of them</li></ul></li>
+    <li class=""><div class="rn"><b>06</b><span>Later</span><em>Planned</em></div><div class="rt"><h3>The default</h3><p>The wallet people move to before the deadline.</p></div><ul><li>More NIST schemes to choose from: ML-DSA and SLH-DSA</li><li>Hardware keys for the spending key</li><li>Guardians and timed recovery</li><li>Native verification where chains add a precompile, cutting gas</li></ul></li>
+  </ol>
 </div></section>
 <div class="stripe"></div>
 

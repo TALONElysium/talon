@@ -189,3 +189,17 @@ textarea{min-height:108px;resize:vertical;line-height:1.5}
 .doc pre{margin-top:14px;padding:16px;background:var(--k);color:var(--paper);overflow:auto;font:400 13.5px/1.55 var(--mono)}
 .doc table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15.5px}
 .doc th,.doc td{text-align:left;padding:10px 12px;border:2px solid var(--k);vertical-align:top}.doc th{background:var(--k);color:var(--y);font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+
+/* roadmap */
+.road{margin-top:60px;border:3px solid var(--k);background:var(--paper);list-style:none}
+.road>li{display:grid;grid-template-columns:170px 1fr 1.25fr;gap:28px;padding:26px 28px;align-items:start}.road>li+li{border-top:3px solid var(--k)}
+.road .rn b{display:block;font-family:var(--disp);font-stretch:62%;font-weight:900;font-size:84px;line-height:.8;color:var(--y);-webkit-text-stroke:3px var(--k)}
+.road .rn span{display:block;margin-top:12px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.road .rn em{display:inline-block;margin-top:8px;font:500 11px var(--mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--k)}
+.road li.done .rn em{background:var(--k);color:var(--y)}.road li.now .rn em{background:var(--red);border-color:var(--red);color:var(--k)}
+.road li.done{background:#fff}
+.road h3{font-family:var(--disp);font-stretch:62%;font-weight:900;font-size:clamp(40px,4.6vw,68px);line-height:.88;text-transform:uppercase}
+.road .rt p{margin-top:12px;font-size:18px;font-weight:500;max-width:26ch}
+.road ul{list-style:none}.road ul li{padding:9px 0 9px 26px;border-top:2px solid rgba(3,26,23,.22);font-size:16px;position:relative}.road ul li:first-child{border-top:0}.road ul li:before{content:"";position:absolute;left:0;top:16px;width:12px;height:8px;background:var(--k)}
+@media (max-width:900px){.road>li{grid-template-columns:1fr;gap:14px}.road .rn{display:flex;align-items:end;gap:14px}.road .rn span,.road .rn em{margin-top:0}}
+#roadmap{scroll-margin-top:70px}
