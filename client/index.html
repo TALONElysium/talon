@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TALON — the quantum-proof wallet for Elysium</title>
+<meta name="description" content="A smart wallet on Elysium with two post-quantum keys: a Falcon-512 spending key verified on-chain, and a hash-based one-time vault key behind it.">
+<meta name="theme-color" content="#ffd400"><meta property="og:title" content="TALON — the quantum-proof wallet for Elysium"><meta property="og:description" content="Falcon-512 for spending. One-time hash signatures for the vault. No elliptic-curve key anywhere."><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230b0b0b'/%3E%3Cpath d='M9 9c13 0 22 8 22 22-4-8-9-12-16-13l3-4c-3-1-6-2-9-5z' fill='%23ffd400'/%3E%3Ccircle cx='13.5' cy='27.5' r='3.2' fill='%23ffd400'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/talon.css"></head><body>
+<nav class="nav"><a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#0b0b0b"/><path d="M9 9c13 0 22 8 22 22-4-8-9-12-16-13l3-4c-3-1-6-2-9-5z" fill="#ffd400"/><circle cx="13.5" cy="27.500" r="3.200" fill="#ffd400"/></svg> TALON</a><div class="nav-links"><a href="#keys">Two keys</a><a href="#lab">Lab</a><a href="/docs">Docs</a><a class="l-x" href="#">X</a><a class="l-gh" href="#">GitHub</a><a class="cta" href="/app">Open wallet</a></div></nav>
+
+<header class="hero">
+  <div class="hero-word" aria-hidden="true">TALON</div>
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-key"><b id="hk-i">One-time key #0</b><span id="hk-d">&nbsp;</span><span>67 pins = the 67 hash chains of a vault signature, signed live in this tab</span></div>
+  <div class="hero-foot">
+    <div><h1 class="hero-line">The wallet a quantum computer can’t sign for.</h1>
+      <div class="hero-cta"><a class="btn" href="/app">Open wallet</a><a class="btn line" href="#keys">How it works</a></div></div>
+    <dl class="hero-read"><div><dt id="st-acc-l">keys per wallet</dt><dd id="st-acc">2</dd></div><div><dt>gas per spend</dt><dd>1.96M</dd></div><div><dt>elliptic-curve keys</dt><dd>0</dd></div></dl>
+  </div>
+</header>
+
+<section class="sec-k"><div class="wrap">
+  <div class="eyebrow"><i></i>The problem</div>
+  <h2 class="big">One key.<br><em>One algorithm</em><br>away from gone.</h2>
+  <p class="lede">Every ordinary wallet on Elysium is a single elliptic-curve key. Shor’s algorithm, run on a large enough quantum computer, recovers that private key from the public key the chain already shows. Whoever gets there first signs as you.</p>
+  <div class="facts">
+    <div><b>ECDSA</b><span>What MetaMask, Rabby and every hardware wallet sign with today. Broken by Shor’s algorithm.</span></div>
+    <div><b>Falcon-512</b><span>The lattice signature NIST selected for standardisation. TALON verifies it inside a contract on Elysium.</span></div>
+    <div><b>Hashes</b><span>One-time signatures built from nothing but a hash function. The oldest post-quantum design there is.</span></div>
+  </div>
+</div></section>
+<div class="stripe"></div>
+
+<section class="sec-p" id="keys"><div class="wrap">
+  <div class="eyebrow"><i></i>Two keys</div>
+  <h2 class="big">Spend with one.<br><em>Lock</em> with the other.</h2>
+  <p class="lede">A TALON account is a contract with no owner address. Two post-quantum keys control it, from two different families of mathematics, and each has its own job.</p>
+  <div class="tags">
+    <article class="tag"><div class="kind">Key 01 · on your device</div><h3>Spending key</h3><div class="alg">Falcon-512 · lattice</div>
+      <p>Signs everyday transactions as often as you like. The contract checks every signature and enforces the limits you set.</p>
+      <ul><li><b>can</b>Send HYPE up to your daily limit</li><li><b>can</b>Send tokens the vault has given a limit</li><li><b>can</b>Call apps the vault has allowed</li><li><b class="no">can’t</b>Raise its own limits, approve tokens, or touch settings</li></ul></article>
+    <article class="tag vault"><div class="kind">Key 02 · on paper</div><h3>Vault key</h3><div class="alg">Winternitz one-time · hashes only</div>
+      <p>A 24-word phrase you keep offline. Each use burns one key and commits the next, so no key ever signs twice.</p>
+      <ul><li><b>can</b>Move any amount, with no limit</li><li><b>can</b>Change limits and allowed apps</li><li><b>can</b>Replace a lost or exposed spending key</li><li><b class="no">can’t</b>Be reused: the contract rejects a burned key</li></ul></article>
+  </div>
+</div></section>
+
+<section class="sec-y" id="lab"><div class="wrap">
+  <div class="eyebrow"><i></i>The lab</div>
+  <h2 class="big">Run both<br>signatures <em>here.</em></h2>
+  <p class="lede">These panels run the wallet’s own code in this tab. The Falcon check is the same algorithm the contract executes: SHAKE-256 hash-to-point, a number-theoretic transform, and a norm bound.</p>
+  <div class="lab">
+    <div class="bench"><header><b>Spending key</b><span>Falcon-512</span></header><div class="body">
+      <label class="f" style="margin-top:0"><span>Message</span><input id="f-msg" value="send 1 HYPE to bob" autocomplete="off"></label>
+      <div class="lab-actions" style="margin-top:14px"><button class="btn sm" id="f-new">New key</button><button class="btn sm" id="f-sign" disabled>Sign and verify</button><button class="btn sm red" id="f-tamper" disabled>Flip one bit</button></div>
+      <dl class="rows" id="f-out"></dl></div></div>
+    <div class="bench"><header><b>Vault key</b><span>one-time · keccak256</span></header><div class="body">
+      <canvas class="ring" id="ring"></canvas>
+      <div class="lab-actions" style="margin-top:10px;justify-content:center"><button class="btn sm red" id="v-burn">Burn key #0</button></div>
+      <dl class="rows" id="v-out"></dl></div></div>
+  </div>
+</div></section>
+<div class="stripe"></div>
+
+<section class="sec-p"><div class="wrap">
+  <div class="eyebrow"><i></i>A payment, start to finish</div>
+  <h2 class="big">Signed by you.<br>Carried by <em>anyone.</em></h2>
+  <ol class="steps">
+    <li><div class="n">1</div><h4>You sign</h4><p>The spending key signs the exact action: chain, account, nonce, recipient, amount.</p></li>
+    <li><div class="n">2</div><h4>A courier carries it</h4><p>Any address can submit the signed action and pay the gas. A courier has no say over the account.</p></li>
+    <li><div class="n">3</div><h4>The contract checks</h4><p>It verifies the Falcon signature on-chain and tests the action against today’s limits.</p></li>
+    <li><div class="n">4</div><h4>It executes, or asks for the vault</h4><p>Inside the limits it runs. Outside them it stops until the vault key signs.</p></li>
+  </ol>
+</div></section>
+
+<section class="sec-k"><div class="wrap">
+  <div class="eyebrow"><i></i>Measured on a local Elysium, chain 99901</div>
+  <h2 class="big">The numbers,<br><em>off the bench.</em></h2>
+  <div class="plate">
+    <div><b>1.96M</b><span>gas to verify a Falcon-512 signature and send</span></div>
+    <div><b>172K</b><span>gas for a vault action</span></div>
+    <div><b>897</b><span>bytes in a spending public key</span></div>
+    <div><b>2,144</b><span>bytes in a one-time vault signature</span></div>
+    <div><b>42</b><span>end-to-end checks against the deployed contracts</span></div>
+  </div>
+  <p class="lede">The verifier takes signatures from an independent Falcon implementation and accepts or rejects them exactly as the reference does. Wrong message, wrong key, changed salt and a single flipped bit are all refused.</p>
+</div></section>
+<div class="stripe"></div>
+
+<section class="sec-p"><div class="wrap">
+  <div class="two"><div><div class="eyebrow"><i></i>The registry</div>
+    <h2 class="big" style="font-size:clamp(48px,7vw,104px)">Name your <em>successor.</em></h2></div>
+    <div><p class="lede" style="margin-top:0">The address you use today can name the TALON account that follows it, in one transaction. Any contract on Elysium can read that link and treat the quantum-proof account as the rightful owner.</p>
+      <div class="hero-cta"><a class="btn" href="/app">Create an account</a><a class="btn line" href="/docs#registry">Read the registry</a></div></div></div>
+  <div class="faq">
+    <details><summary>What happens if I lose my device?</summary><p>The spending key is gone, and that is fine. Type the vault phrase on a new device and it installs a fresh spending key on the same account. The address and the funds do not move.</p></details>
+    <details><summary>Why two different kinds of signature?</summary><p>Falcon rests on lattice problems, which are well studied but young. The vault rests only on a hash function. If one family is ever weakened, the other still stands, and the vault can swap the spending key for something else.</p></details>
+    <details><summary>Who pays the gas if the account has no ordinary key?</summary><p>Anyone. A signed action is just data: the site’s courier or your own browser wallet can submit it. The submitter pays gas and gains nothing else.</p></details>
+    <details><summary>Is the vault phrase stored anywhere?</summary><p>No. It is shown once when the wallet is made and typed in when a vault action is signed. It never leaves the page and is not written to the device.</p></details>
+    <details><summary>Has the code been audited?</summary><p>Not yet. The contracts are new and open source, with their test suite. Start with amounts you are comfortable with and read the <a href="/docs#risks">risks</a>.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="stripe thin"></div><div class="foot"><div class="word">Talon</div><div><nav><a href="/app">Wallet</a><a href="/docs">Docs</a><a href="#lab">Lab</a><a class="l-x" href="#">X</a><a class="l-gh" href="#">GitHub</a></nav><small>Falcon-512 for spending. One-time hash signatures for the vault. Built for Elysium, chain 99901.</small></div></div></footer>
+<script type="module" src="/dist/landing.js"></script></body></html>

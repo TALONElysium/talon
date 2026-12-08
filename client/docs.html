@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TALON docs</title><meta name="theme-color" content="#ffd400"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230b0b0b'/%3E%3Cpath d='M9 9c13 0 22 8 22 22-4-8-9-12-16-13l3-4c-3-1-6-2-9-5z' fill='%23ffd400'/%3E%3Ccircle cx='13.5' cy='27.5' r='3.2' fill='%23ffd400'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/talon.css"></head><body>
+<nav class="nav solid"><a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#0b0b0b"/><path d="M9 9c13 0 22 8 22 22-4-8-9-12-16-13l3-4c-3-1-6-2-9-5z" fill="#ffd400"/><circle cx="13.5" cy="27.500" r="3.200" fill="#ffd400"/></svg> TALON</a><div class="nav-links"><a href="/docs">Docs</a><a href="/#lab">Lab</a><a class="cta" href="/app">Wallet</a></div></nav>
+<main class="doc">
+<div class="eyebrow"><i></i>Documentation</div><h1>How it works</h1>
+<p class="lede" style="max-width:none">TALON is a smart wallet for Elysium, the Kinetiq layer 2 for Hyperliquid. An account is a contract controlled by two post-quantum keys. There is no elliptic-curve owner.</p>
+
+<h2 id="start">Get started</h2>
+<ol><li>Open the <a href="/app">wallet</a> and choose a password and a daily limit.</li><li>Write down the 24-word vault phrase. It is shown once.</li><li>Send HYPE to the account address. It works before the account is deployed, because the address is fixed by your keys.</li><li>Deploy the account. From then on the spending key signs everyday sends and the vault phrase signs everything else.</li></ol>
+
+<h2 id="keys">The two keys</h2>
+<table><tr><th></th><th>Spending key</th><th>Vault key</th></tr>
+<tr><td>Scheme</td><td>Falcon-512 (round 3, NIST’s selection for FN-DSA)</td><td>Winternitz one-time signatures over keccak256, w = 16</td></tr>
+<tr><td>Security rests on</td><td>Lattice problems (NTRU, short integer solution)</td><td>The hash function only</td></tr>
+<tr><td>Where it lives</td><td>In the browser, encrypted with your password (AES-256-GCM, PBKDF2)</td><td>On paper, as a 24-word phrase</td></tr>
+<tr><td>Reusable</td><td>Yes</td><td>No: one key per action, then the next</td></tr>
+<tr><td>May do</td><td>Sends inside the daily limits, calls to allowed apps</td><td>Anything, including settings and replacing the spending key</td></tr>
+<tr><td>Gas</td><td>about 1.96M</td><td>about 172K</td></tr></table>
+
+<h2 id="spend">What the spending key signs</h2>
+<pre>digest = keccak256(abi.encode(
+  keccak256("Talon.spend.v1"), chainId, account, nonce, to, value, keccak256(data)))</pre>
+<p>The contract recomputes this digest, checks that the supplied public key hashes to the stored <code>spendKeyHash</code>, and calls the Falcon verifier. A signature is good for one nonce on one account on one chain.</p>
+<h3>The limits</h3>
+<ul><li>A plain HYPE transfer counts against the daily limit.</li><li>An ERC-20 <code>transfer</code> is allowed only for tokens the vault has given a daily limit, and counts against it.</li><li>A call with other data is allowed only to contracts the vault has put on the allowed list; any HYPE sent with it counts against the daily limit.</li><li>Everything else reverts with <code>NeedsVault</code>: approvals, calls to the account itself, tokens with no limit.</li></ul>
+<p>Limits reset at 00:00 UTC.</p>
+
+<h2 id="falcon">Falcon-512 on-chain</h2>
+<p><code>FalconVerifier.verify</code> runs the specification’s verification: hash the 40-byte salt and the 32-byte digest to a point <code>c</code> with SHAKE-256, compute <code>s1 = c − s2·h</code> in Z<sub>q</sub>[x]/(x<sup>512</sup>+1) with q = 12289, and accept if ‖(s1, s2)‖² ≤ 34,034,726.</p>
+<p>Two inputs are prepared off-chain to save gas, and neither changes what is verified: the public key is passed already in the NTT domain, and <code>s2</code> is passed decompressed. Keccak-f[1600] is implemented in the contract because the EVM’s built-in hash is not SHAKE.</p>
+<p>Signatures in the tests come from <code>@noble/post-quantum</code>, an independent implementation, and the contract agrees with its verifier on every accept and reject.</p>
+
+<h2 id="vault">The vault key</h2>
+<p>A vault signature is 67 hash-chain values of 32 bytes: 64 for the base-16 digits of the digest and 3 for a checksum. The contract walks each chain to its end, hashes the 67 ends with the key’s public seed, and compares the result with the stored commitment.</p>
+<pre>digest = keccak256(abi.encode(
+  keccak256("Talon.vault.v1"), chainId, account, vaultIndex, to, value, keccak256(data), nextCommit))</pre>
+<p>The signed message names the commitment of the next key. On success the contract stores it and increases <code>vaultIndex</code>, so the key that just signed can never be accepted again. The key is burned even if the inner call fails.</p>
+<p>All one-time keys derive from the 32 bytes behind the 24-word phrase, so the phrase is the only backup.</p>
+<h3>One rule</h3>
+<p>A one-time key must sign one message. The wallet refuses to sign a second, different action with a key whose first action has not landed. Do not sign vault actions for the same account from two devices at the same time.</p>
+
+<h2 id="courier">Couriers and gas</h2>
+<p>An account has no ordinary key, so it cannot start a transaction itself. Signed actions are submitted by a courier: the site’s own, when it runs one, or any browser wallet. The courier pays gas. It cannot change the action, because the signature covers every field, and it cannot replay it, because of the nonce and the vault index.</p>
+
+<h2 id="registry">The registry</h2>
+<p><code>TalonFactory.bind(account)</code> lets any address name the TALON account that succeeds it; <code>successor(address)</code> reads it back. Contracts that want to honour a migration can read that mapping. <code>byVaultCommit</code> lets a wallet find an account from its vault phrase alone.</p>
+
+<h2 id="contracts">Contracts</h2>
+<table><tr><th>Contract</th><th>Role</th></tr>
+<tr><td><code>FalconVerifier</code></td><td>Stateless Falcon-512 verification. One per chain.</td></tr>
+<tr><td><code>TalonAccount</code></td><td>The wallet. Deployed as a minimal proxy per user.</td></tr>
+<tr><td><code>TalonFactory</code></td><td>Deploys accounts at an address fixed by their keys; holds the registry.</td></tr>
+<tr><td><code>Winternitz</code></td><td>Library: one-time signature check.</td></tr></table>
+<p id="addr-line"></p>
+
+<h2 id="risks">Risks</h2>
+<ul><li>The contracts are new and have not been audited.</li><li>Falcon’s security rests on lattice assumptions. They are well studied, and they are younger than hashing. That is why the vault uses a different family.</li><li>The vault phrase is the account. Anyone who reads it can move everything; if it is lost and the device is lost too, nothing can recover the account.</li><li>The spending key is as safe as the device and the password. The daily limit is the most a thief can take with it in a day before the vault replaces it.</li><li>Allowing an app lets the spending key call it with any instruction. Allow only contracts you trust.</li><li>The gas a courier pays is still paid by an ordinary key. That key has no authority over the account.</li></ul>
+</main>
+<footer><div class="stripe thin"></div><div class="foot"><div class="word">Talon</div><div><nav><a href="/app">Wallet</a><a href="/">Home</a></nav></div></div></footer>
+<script type="module">fetch('/api/config').then(r=>r.json()).then(c=>{document.getElementById('addr-line').innerHTML=c.factory?'Factory: <code>'+c.factory+'</code> · Verifier: <code>'+c.verifier+'</code> · chain '+c.chainId:'Addresses are listed here once the contracts are published on Elysium.'})</script>
+</body></html>

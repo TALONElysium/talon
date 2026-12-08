@@ -1,0 +1,12 @@
+node_modules/
+client/dist/
+contracts/out/
+contracts/cache/
+test/e2e.log
+.env*
+*.pem
+*.key
+*.local.*
+data/
+_studio/
+brand/
